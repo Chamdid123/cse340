@@ -1,0 +1,14 @@
+<%- include('../partials/header') %>
+
+    <main>
+        <h1>
+            <%= typeof title !=='undefined' ? title : '500 - Internal Server Error' %>
+        </h1>
+        <p>Something went wrong on the server. Please try again later.</p>
+
+        <% if (typeof error !=='undefined' && error) { %>
+            <pre><%= error.stack %></pre>
+            <% } %>
+    </main>
+
+    <%- include('../partials/footer') %>

@@ -2,8 +2,8 @@ import db from './db.js'
 
 const getAllCategories = async () => {
   const query = `
-        SELECT catergories_id, name, 
-      FROM catergories
+        SELECT categories_id, name 
+      FROM categories
       ORDER BY name;
     `;
 
