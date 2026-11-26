@@ -1,3 +1,5 @@
+import flash from './src/middleware/flash.js';
+import session from 'express-session';
 import express from 'express';
 import { fileURLToPath } from 'url';
 import path from 'path';
@@ -13,11 +15,22 @@ const __dirname = path.dirname(__filename);
 const app = express();
 
 // Middleware
+app.use(session({
+    secret: SESSION_SECRET,
+    resave: false,
+    saveUninitialized: true,
+    cookie: { maxAge: 60 * 60 * 1000 } // Session expires after 1 hour of inactivity
+}));
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.set('view engine', 'ejs');
 
 app.set('views', path.join(__dirname, 'src/views'));
+
+// Allow Express to receive and process common POST data
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
 
 //use the imported router to handle routes
 
@@ -48,6 +61,9 @@ app.use((err, req, res, next) => {
     console.error(err.stack);
     res.status(err.status || 500).render('errors/500', { title: 'Server Error' });
 });
+
+// Use flash message middleware
+app.use(flash);
 
 app.listen(PORT, async () => {
     try {
