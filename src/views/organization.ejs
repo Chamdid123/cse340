@@ -1,0 +1,53 @@
+<%- include('partials/header', { title: title }) %>
+    <main>
+        <% if (organizationDetails) { %>
+            <h1>
+                <%= organizationDetails.name %>
+            </h1>
+
+            <% if (organizationDetails.logo_filename) { %>
+                <img src="/images/<%= organizationDetails.logo_filename %>" alt="<%= organizationDetails.name %> logo"
+                    class="org-logo" />
+                <% } %>
+
+                    <% if (organizationDetails.description) { %>
+                        <p>
+                            <%= organizationDetails.description %>
+                        </p>
+                        <% } %>
+
+                            <% if (organizationDetails.contact_email) { %>
+                                <p>Contact: <%= organizationDetails.contact_email %>
+                                </p>
+                                <% } %>
+
+                                    <p><a href="/edit-organization/<%= organizationDetails.organization_id %>">Edit
+                                            Organization</a></p>
+
+                                    <h2>Service Projects</h2>
+                                    <% if (projects && projects.length> 0) { %>
+                                        <ul>
+                                            <% projects.forEach(project=> { %>
+                                                <li>
+                                                    <h3>
+                                                        <%= project.name %>
+                                                    </h3>
+                                                    <p>
+                                                        <%= project.description %>
+                                                    </p>
+                                                    <p>Location: <%= project.location %>
+                                                    </p>
+                                                </li>
+                                                <% }) %>
+                                        </ul>
+                                        <% } else { %>
+                                            <p>No service projects listed for this organization yet.</p>
+                                            <% } %>
+                                                <% } else { %>
+                                                    <h1>Organization Not Found</h1>
+                                                    <p>We could not find that organization.</p>
+                                                    <% } %>
+
+                                                        <p><a href="/new-organization">Add a new organization</a></p>
+    </main>
+    <%- include('partials/footer') %>

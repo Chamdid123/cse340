@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import flash from './src/middleware/flash.js';
 import session from 'express-session';
 import express from 'express';
@@ -8,6 +9,7 @@ import router from './src/routes.js';
 
 const NODE_ENV = process.env.NODE_ENV?.toLowerCase() || 'production';
 const PORT = process.env.PORT || 3000;
+const SESSION_SECRET = process.env.SESSION_SECRET || 'dev-secret-change-in-production';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -32,7 +34,8 @@ app.set('views', path.join(__dirname, 'src/views'));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-//use the imported router to handle routes
+// Use flash message middleware before routes and views
+app.use(flash);
 
 app.use((req, res, next) => {
     if (NODE_ENV === 'development') {
@@ -61,9 +64,6 @@ app.use((err, req, res, next) => {
     console.error(err.stack);
     res.status(err.status || 500).render('errors/500', { title: 'Server Error' });
 });
-
-// Use flash message middleware
-app.use(flash);
 
 app.listen(PORT, async () => {
     try {

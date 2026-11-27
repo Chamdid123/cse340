@@ -1,9 +1,12 @@
-import { getAllOrganizations, getOrganizationDetails } from "../models/organizations.js";
-import { getProjectsByOrganizationId } from "../models/projects.js";
 import { body, validationResult } from 'express-validator';
+import {
+    getAllOrganizations,
+    getOrganizationDetails,
+    createOrganization,
+    updateOrganization
+} from '../models/organizations.js';
+import { getProjectsByOrganizationId } from '../models/projects.js';
 
-// Define validation and sanitization rules for organization form
-// Define validation rules for organization form
 const organizationValidation = [
     body('name')
         .trim()
@@ -15,37 +18,99 @@ const organizationValidation = [
         .trim()
         .notEmpty()
         .withMessage('Organization description is required')
-        .isLength({ max: 500 })
-        .withMessage('Organization description cannot exceed 500 characters'),
+        .isLength({ min: 3, max: 500 })
+        .withMessage('Organization description must be between 3 and 500 characters'),
     body('contactEmail')
-        .normalizeEmail()
+        .trim()
         .notEmpty()
         .withMessage('Contact email is required')
         .isEmail()
         .withMessage('Please provide a valid email address')
+        .normalizeEmail()
 ];
 
 const showNewOrganizationForm = async (req, res) => {
-    const title = 'Add New Organization';
-
-    res.render('new-organization', { title });
-}
+    res.render('new-organization', {
+        title: 'Add New Organization',
+        formData: {},
+        errors: []
+    });
+};
 
 const processNewOrganizationForm = async (req, res) => {
+    const errors = validationResult(req);
     const { name, description, contactEmail } = req.body;
-    const logoFilename = 'placeholder-logo.png'; // Use the placeholder logo for all new organizations
 
+    if (!errors.isEmpty()) {
+        return res.status(400).render('new-organization', {
+            title: 'Add New Organization',
+            formData: { name, description, contactEmail },
+            errors: errors.array()
+        });
+    }
+
+    const logoFilename = 'placeholder-logo.png';
     const organizationId = await createOrganization(name, description, contactEmail, logoFilename);
     res.redirect(`/organization/${organizationId}`);
+};
+
+const showEditOrganizationForm = async (req, res, next) => {
+    try {
+        const organizationId = req.params.id;
+        const org = await getOrganizationDetails(organizationId);
+        if (!org) {
+            const err = new Error('Organization not found');
+            err.status = 404;
+            return next(err);
+        }
+
+        res.render('edit-organization', {
+            title: 'Edit Organization',
+            org,
+            errors: []
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+const processEditOrganizationForm = async (req, res, next) => {
+    try {
+        const organizationId = req.params.id;
+        const errors = validationResult(req);
+        const { name, description, contactEmail } = req.body;
+
+        if (!errors.isEmpty()) {
+            return res.status(400).render('edit-organization', {
+                title: 'Edit Organization',
+                org: {
+                    organization_id: organizationId,
+                    name,
+                    description,
+                    contact_email: contactEmail
+                },
+                errors: errors.array()
+            });
+        }
+
+        const updatedId = await updateOrganization(organizationId, name, description, contactEmail);
+        if (!updatedId) {
+            const err = new Error('Organization not found');
+            err.status = 404;
+            return next(err);
+        }
+
+        res.redirect(`/organization/${updatedId}`);
+    } catch (error) {
+        next(error);
+    }
 };
 
 const showOrganizationsPage = async (req, res, next) => {
     try {
         const organizations = await getAllOrganizations();
-        const title = 'Our Partner Organizations';
-
         res.render('organizations', {
-            title,
+            title: 'Our Partner Organizations',
             organizations
         });
     } catch (error) {
@@ -58,10 +123,9 @@ const showOrganizationDetailsPage = async (req, res, next) => {
         const organizationId = req.params.id;
         const organizationDetails = await getOrganizationDetails(organizationId);
         const projects = await getProjectsByOrganizationId(organizationId);
-        const title = 'Organization Details';
 
         res.render('organization', {
-            title,
+            title: 'Organization Details',
             organizationDetails,
             projects
         });
@@ -75,5 +139,7 @@ export {
     showOrganizationDetailsPage,
     showNewOrganizationForm,
     processNewOrganizationForm,
+    showEditOrganizationForm,
+    processEditOrganizationForm,
     organizationValidation
 };

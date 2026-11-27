@@ -1,0 +1,59 @@
+<%- include('partials/header', { title }) %>
+    <main>
+        <h1>
+            <%= title %>
+        </h1>
+
+        <% if (typeof errors !=='undefined' && errors.length> 0) { %>
+            <ul class="errors">
+                <% errors.forEach(err=> { %>
+                    <li>
+                        <%= err.msg %>
+                    </li>
+                    <% }) %>
+            </ul>
+            <% } %>
+
+                <form action="/new-project" method="POST">
+                    <div class="form-group">
+                        <label for="name">Project Name</label>
+                        <input type="text" id="name" name="name" required maxlength="45"
+                            value="<%= typeof formData !== 'undefined' && formData.name ? formData.name : '' %>" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description" required
+                            maxlength="255"><%= typeof formData !== 'undefined' && formData.description ? formData.description : '' %></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="location">Location</label>
+                        <input type="text" id="location" name="location" required maxlength="150"
+                            value="<%= typeof formData !== 'undefined' && formData.location ? formData.location : '' %>" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="projectDate">Project Date</label>
+                        <input type="date" id="projectDate" name="projectDate" required
+                            value="<%= typeof formData !== 'undefined' && formData.projectDate ? formData.projectDate : '' %>" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="organizationId">Organization</label>
+                        <select id="organizationId" name="organizationId" required>
+                            <option value="">Select an organization</option>
+                            <% organizations.forEach(org=> { %>
+                                <option value="<%= org.organization_id %>" <%=(typeof formData !=='undefined' &&
+                                    Number(formData.organizationId)===org.organization_id) ? 'selected' : '' %>
+                                    >
+                                    <%= org.name %>
+                                </option>
+                                <% }) %>
+                        </select>
+                    </div>
+
+                    <button type="submit">Create Project</button>
+                </form>
+    </main>
+    <%- include('partials/footer') %>
