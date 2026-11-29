@@ -3,7 +3,8 @@ import {
     getAllCategories,
     getCategoryById,
     createCategory,
-    updateCategory
+    updateCategory,
+    getProjectsByCategoryId
 } from '../models/categories.js';
 
 const categoryValidation = [
@@ -21,6 +22,26 @@ const showCategoriesPage = async (req, res, next) => {
         res.render('categories', {
             title: 'Service Categories',
             categories
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+const showCategoryDetailsPage = async (req, res, next) => {
+    try {
+        const categoryId = req.params.id;
+        const category = await getCategoryById(categoryId);
+        if (!category) {
+            const err = new Error('Category not found');
+            err.status = 404;
+            return next(err);
+        }
+        const projects = await getProjectsByCategoryId(categoryId);
+        res.render('category', {
+            title: category.name,
+            category,
+            projects
         });
     } catch (error) {
         next(error);
@@ -49,6 +70,7 @@ const processNewCategoryForm = async (req, res, next) => {
         }
 
         await createCategory(name);
+        req.flash('success', 'Category created successfully.');
         res.redirect('/categories');
     } catch (error) {
         next(error);
@@ -96,7 +118,8 @@ const processEditCategoryForm = async (req, res, next) => {
             return next(err);
         }
 
-        res.redirect('/categories');
+        req.flash('success', 'Category updated successfully.');
+        res.redirect(`/category/${categoryId}`);
     } catch (error) {
         next(error);
     }
@@ -104,6 +127,7 @@ const processEditCategoryForm = async (req, res, next) => {
 
 export {
     showCategoriesPage,
+    showCategoryDetailsPage,
     showNewCategoryForm,
     processNewCategoryForm,
     showEditCategoryForm,

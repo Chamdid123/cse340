@@ -6,6 +6,11 @@ import {
     updateProject
 } from '../models/projects.js';
 import { getAllOrganizations } from '../models/organizations.js';
+import {
+    getAllCategories,
+    getCategoriesByProjectId,
+    updateProjectCategories
+} from '../models/categories.js';
 
 const projectValidation = [
     body('name')
@@ -50,6 +55,26 @@ const showProjectsPage = async (req, res, next) => {
     }
 };
 
+const showProjectDetailsPage = async (req, res, next) => {
+    try {
+        const projectId = req.params.id;
+        const project = await getProjectById(projectId);
+        if (!project) {
+            const err = new Error('Service project not found');
+            err.status = 404;
+            return next(err);
+        }
+        const categories = await getCategoriesByProjectId(projectId);
+        res.render('project', {
+            title: project.name,
+            project,
+            categories
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 const showNewProjectForm = async (req, res, next) => {
     try {
         const organizations = await getAllOrganizations();
@@ -80,6 +105,7 @@ const processNewProjectForm = async (req, res, next) => {
         }
 
         await createProject(name, description, location, projectDate, organizationId);
+        req.flash('success', 'Service project created successfully.');
         res.redirect('/projects');
     } catch (error) {
         next(error);
@@ -145,7 +171,53 @@ const processEditProjectForm = async (req, res, next) => {
             return next(err);
         }
 
-        res.redirect('/projects');
+        req.flash('success', 'Service project updated successfully.');
+        res.redirect(`/project/${projectId}`);
+    } catch (error) {
+        next(error);
+    }
+};
+
+const showAssignCategoriesForm = async (req, res, next) => {
+    try {
+        const projectId = req.params.id;
+        const project = await getProjectById(projectId);
+        if (!project) {
+            const err = new Error('Service project not found');
+            err.status = 404;
+            return next(err);
+        }
+
+        const categories = await getAllCategories();
+        const assignedCategories = await getCategoriesByProjectId(projectId);
+        const assignedCategoryIds = assignedCategories.map(c => c.categories_id);
+
+        res.render('assign-categories', {
+            title: `Assign Categories - ${project.name}`,
+            project,
+            categories,
+            assignedCategoryIds
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+const processAssignCategoriesForm = async (req, res, next) => {
+    try {
+        const projectId = req.params.id;
+        const selected = req.body.categories;
+        let categoryIds = [];
+
+        if (Array.isArray(selected)) {
+            categoryIds = selected;
+        } else if (selected) {
+            categoryIds = [selected];
+        }
+
+        await updateProjectCategories(projectId, categoryIds);
+        req.flash('success', 'Project categories updated successfully.');
+        res.redirect(`/project/${projectId}`);
     } catch (error) {
         next(error);
     }
@@ -153,9 +225,12 @@ const processEditProjectForm = async (req, res, next) => {
 
 export {
     showProjectsPage,
+    showProjectDetailsPage,
     showNewProjectForm,
     processNewProjectForm,
     showEditProjectForm,
     processEditProjectForm,
+    showAssignCategoriesForm,
+    processAssignCategoriesForm,
     projectValidation
 };

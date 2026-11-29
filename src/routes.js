@@ -12,14 +12,18 @@ import {
 } from './controllers/organizations.js';
 import {
     showProjectsPage,
+    showProjectDetailsPage,
     showNewProjectForm,
     processNewProjectForm,
     showEditProjectForm,
     processEditProjectForm,
+    showAssignCategoriesForm,
+    processAssignCategoriesForm,
     projectValidation
 } from './controllers/projects.js';
 import {
     showCategoriesPage,
+    showCategoryDetailsPage,
     showNewCategoryForm,
     processNewCategoryForm,
     showEditCategoryForm,
@@ -42,13 +46,17 @@ router.post('/edit-organization/:id', organizationValidation, processEditOrganiz
 
 // Projects
 router.get('/projects', showProjectsPage);
+router.get('/project/:id', showProjectDetailsPage);
 router.get('/new-project', showNewProjectForm);
 router.post('/new-project', projectValidation, processNewProjectForm);
 router.get('/edit-project/:id', showEditProjectForm);
 router.post('/edit-project/:id', projectValidation, processEditProjectForm);
+router.get('/assign-categories/:id', showAssignCategoriesForm);
+router.post('/assign-categories/:id', processAssignCategoriesForm);
 
 // Categories
 router.get('/categories', showCategoriesPage);
+router.get('/category/:id', showCategoryDetailsPage);
 router.get('/new-category', showNewCategoryForm);
 router.post('/new-category', categoryValidation, processNewCategoryForm);
 router.get('/edit-category/:id', showEditCategoryForm);

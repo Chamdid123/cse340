@@ -38,14 +38,16 @@ const getProjectsByOrganizationId = async (organizationId) => {
 const getProjectById = async (projectId) => {
   const query = `
     SELECT
-      service_project_id,
-      organization_id,
-      name,
-      description,
-      location,
-      project_date
-    FROM service_project
-    WHERE service_project_id = $1;
+      p.service_project_id,
+      p.organization_id,
+      p.name,
+      p.description,
+      p.location,
+      p.project_date,
+      o.name AS organization_name
+    FROM service_project p
+    JOIN organization o ON p.organization_id = o.organization_id
+    WHERE p.service_project_id = $1;
   `;
   const result = await db.query(query, [projectId]);
   return result.rows.length > 0 ? result.rows[0] : null;
