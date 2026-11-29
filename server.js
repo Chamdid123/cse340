@@ -27,7 +27,6 @@ app.use(session({
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.set('view engine', 'ejs');
-
 app.set('views', path.join(__dirname, 'src/views'));
 
 // Allow Express to receive and process common POST data
@@ -44,8 +43,16 @@ app.use((req, res, next) => {
     next(); // Pass control to the next middleware or route
 });
 
-// Middleware to make NODE_ENV available to all templates
+// Middleware to make NODE_ENV, isLoggedIn, and user available to all templates
 app.use((req, res, next) => {
+    res.locals.isLoggedIn = false;
+    res.locals.user = null;
+
+    if (req.session && req.session.user) {
+        res.locals.isLoggedIn = true;
+        res.locals.user = req.session.user;
+    }
+
     res.locals.NODE_ENV = NODE_ENV;
     next();
 });

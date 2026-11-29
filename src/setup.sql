@@ -17,7 +17,6 @@ VALUES
 ('GreenHarvest Growers', 'An urban farming collective promoting food sustainability and education in local neighborhoods.', 'contact@greenharvest.org', 'greenharvest-logo.png'),
 ('UnityServe Volunteers', 'A volunteer coordination group supporting local charities and service initiatives.', 'hello@unityserve.org', 'unityserve-logo.png');
 
-
 CREATE TABLE service_project (
   service_project_id SERIAL PRIMARY KEY,
   name VARCHAR(45) NOT NULL,
@@ -46,7 +45,7 @@ VALUES
     ('Senior Wellness Visits', 'Delivering care packages and visiting homebound seniors.', 'Sunset Senior Living', '2026-12-13', 3),
     ('Youth Tutoring Night', 'Providing after-school homework help for middle schoolers.', 'Public Library Room B', '2026-12-20', 3),
     ('River Trail Cleanup', 'Clearing litter and debris along the community walking trail.', 'Cedar River Trail', '2027-01-12', 3);
-	
+
 CREATE TABLE categories (
   categories_id SERIAL PRIMARY KEY,
   name VARCHAR(100) NOT NULL
@@ -57,7 +56,7 @@ CREATE TABLE categories (
 	  ('Education'),
 	  ('Community Service'),
 	  ('Health and wellness');
-
+SELECT * FROM organizat
 CREATE TABLE IF NOT EXISTS project_categories (
     service_project_id INTEGER NOT NULL REFERENCES service_project(service_project_id) ON DELETE CASCADE,
     categories_id INTEGER NOT NULL REFERENCES categories(categories_id) ON DELETE CASCADE,
@@ -73,3 +72,24 @@ INSERT INTO project_categories(service_project_id, categories_id)VALUES
 	(3,3);
 
 SELECT * FROM project_categories;
+
+CREATE TABLE IF NOT EXISTS roles (
+    role_id SERIAL PRIMARY KEY,
+    role_name VARCHAR(50) UNIQUE NOT NULL,
+    role_description TEXT
+);
+
+INSERT INTO roles (role_name, role_description) VALUES 
+    ('user', 'Standard user with basic access'),
+    ('admin', 'Administrator with full system access')
+ON CONFLICT (role_name) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS users (
+    user_id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role_id INTEGER REFERENCES roles(role_id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+SELECT * FROM users;
