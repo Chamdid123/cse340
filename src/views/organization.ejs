@@ -30,7 +30,9 @@
                                             <% projects.forEach(project=> { %>
                                                 <li>
                                                     <h3>
-                                                        <%= project.name %>
+                                                        <a href="/project/<%= project.service_project_id %>">
+                                                            <%= project.name %>
+                                                        </a>
                                                     </h3>
                                                     <p>
                                                         <%= project.description %>

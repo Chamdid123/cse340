@@ -8,7 +8,9 @@
             <% categories.forEach(category=> { %>
                 <div class="category-card">
                     <h2>
-                        <%= category.name %>
+                        <a href="/category/<%= category.categories_id %>">
+                            <%= category.name %>
+                        </a>
                     </h2>
                     <a href="/edit-category/<%= category.categories_id %>">Edit</a>
                 </div>
