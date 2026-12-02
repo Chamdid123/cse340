@@ -5,6 +5,28 @@
                 <%= name %>
             </strong> (<%= email %>)</p>
 
+        <section class="volunteered-projects">
+            <h2>My Volunteered Projects</h2>
+            <% if (volunteeredProjects && volunteeredProjects.length> 0) { %>
+                <ul>
+                    <% volunteeredProjects.forEach(project=> { %>
+                        <li>
+                            <a href="/project/<%= project.service_project_id %>">
+                                <%= project.name %>
+                            </a>
+                            (<%= project.organization_name %> — <%= new Date(project.project_date).toLocaleDateString()
+                                    %>)
+                                    | <a
+                                        href="/unvolunteer-project/<%= project.service_project_id %>?redirect=dashboard">Remove</a>
+                        </li>
+                        <% }) %>
+                </ul>
+                <% } else { %>
+                    <p>You have not signed up to volunteer for any projects yet. <a href="/projects">Browse service
+                            projects</a> to get involved!</p>
+                    <% } %>
+        </section>
+
         <% if (user && user.role_name==='admin' ) { %>
             <div class="admin-panel">
                 <h2>Admin Controls</h2>

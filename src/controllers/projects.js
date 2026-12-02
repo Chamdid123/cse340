@@ -3,7 +3,10 @@ import {
     getAllProjects,
     getProjectById,
     createProject,
-    updateProject
+    updateProject,
+    addVolunteer,
+    removeVolunteer,
+    isUserVolunteering
 } from '../models/projects.js';
 import { getAllOrganizations } from '../models/organizations.js';
 import {
@@ -65,10 +68,18 @@ const showProjectDetailsPage = async (req, res, next) => {
             return next(err);
         }
         const categories = await getCategoriesByProjectId(projectId);
+
+        let isVolunteering = false;
+        if (req.session && req.session.user) {
+            isVolunteering = await isUserVolunteering(req.session.user.user_id, projectId);
+        }
+
         res.render('project', {
             title: project.name,
             project,
-            categories
+            categories,
+            user: req.session ? req.session.user : null,
+            isVolunteering
         });
     } catch (error) {
         next(error);
@@ -223,6 +234,36 @@ const processAssignCategoriesForm = async (req, res, next) => {
     }
 };
 
+const processVolunteerProject = async (req, res, next) => {
+    try {
+        const projectId = req.params.id;
+        const userId = req.session.user.user_id;
+
+        await addVolunteer(userId, projectId);
+        req.flash('success', 'You have signed up to volunteer for this project!');
+        res.redirect(`/project/${projectId}`);
+    } catch (error) {
+        next(error);
+    }
+};
+
+const processUnvolunteerProject = async (req, res, next) => {
+    try {
+        const projectId = req.params.id;
+        const userId = req.session.user.user_id;
+
+        await removeVolunteer(userId, projectId);
+        req.flash('success', 'You have been removed as a volunteer for this project.');
+
+        if (req.query.redirect === 'dashboard') {
+            return res.redirect('/dashboard');
+        }
+        res.redirect(`/project/${projectId}`);
+    } catch (error) {
+        next(error);
+    }
+};
+
 export {
     showProjectsPage,
     showProjectDetailsPage,
@@ -232,5 +273,7 @@ export {
     processEditProjectForm,
     showAssignCategoriesForm,
     processAssignCategoriesForm,
+    processVolunteerProject,
+    processUnvolunteerProject,
     projectValidation
 };

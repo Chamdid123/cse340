@@ -19,6 +19,8 @@ import {
     processEditProjectForm,
     showAssignCategoriesForm,
     processAssignCategoriesForm,
+    processVolunteerProject,
+    processUnvolunteerProject,
     projectValidation
 } from './controllers/projects.js';
 import {
@@ -65,6 +67,10 @@ router.post('/edit-project/:id', projectValidation, processEditProjectForm);
 router.get('/assign-categories/:id', showAssignCategoriesForm);
 router.post('/assign-categories/:id', processAssignCategoriesForm);
 
+// Volunteer routes (protected by requireLogin)
+router.get('/volunteer-project/:id', requireLogin, processVolunteerProject);
+router.get('/unvolunteer-project/:id', requireLogin, processUnvolunteerProject);
+
 // Categories
 router.get('/categories', showCategoriesPage);
 router.get('/category/:id', showCategoryDetailsPage);
@@ -85,4 +91,5 @@ router.get('/logout', processLogout);
 // Protected user & admin routes
 router.get('/dashboard', requireLogin, showDashboard);
 router.get('/users', requireLogin, requireRole('admin'), showUsersPage);
+
 export default router;
