@@ -20,7 +20,7 @@ const app = express();
 app.use(session({
     secret: SESSION_SECRET,
     resave: false,
-    saveUninitialized: true,
+    saveUninitialized: false,
     cookie: { maxAge: 60 * 60 * 1000 } // Session expires after 1 hour of inactivity
 }));
 
@@ -43,14 +43,17 @@ app.use((req, res, next) => {
     next(); // Pass control to the next middleware or route
 });
 
-// Middleware to make NODE_ENV, isLoggedIn, and user available to all templates
+// Middleware to make NODE_ENV, isLoggedIn, isAdmin, and user available to all templates
 app.use((req, res, next) => {
     res.locals.isLoggedIn = false;
+    res.locals.isAdmin = false;
     res.locals.user = null;
 
     if (req.session && req.session.user) {
         res.locals.isLoggedIn = true;
         res.locals.user = req.session.user;
+        const userRole = req.session.user.role_name || req.session.user.role;
+        res.locals.isAdmin = userRole === 'admin';
     }
 
     res.locals.NODE_ENV = NODE_ENV;

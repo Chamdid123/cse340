@@ -31,8 +31,6 @@
             </div>
             <% } %>
 
-                <p><a href="/edit-project/<%= project.service_project_id %>">Edit Project</a></p>
-
                 <h2>Categories</h2>
                 <% if (categories && categories.length> 0) { %>
                     <ul>
@@ -48,7 +46,10 @@
                         <p>No categories assigned to this project yet.</p>
                         <% } %>
 
-                            <p><a href="/assign-categories/<%= project.service_project_id %>">Assign / Update
-                                    Categories</a></p>
+                            <% if (isAdmin) { %>
+                                <p><a href="/edit-project/<%= project.service_project_id %>">Edit Project</a></p>
+                                <p><a href="/assign-categories/<%= project.service_project_id %>">Assign Categories</a>
+                                </p>
+                                <% } %>
     </main>
     <%- include('partials/footer') %>

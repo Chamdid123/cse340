@@ -96,8 +96,13 @@ SELECT * FROM users;
 
 CREATE TABLE IF NOT EXISTS project_volunteers (
     user_id INTEGER NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
-	 service_project_id INTEGER NOT NULL REFERENCES service_project(service_project_id) ON DELETE CASCADE,
+	service_project_id INTEGER NOT NULL REFERENCES service_project(service_project_id) ON DELETE CASCADE,
     volunteered_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (user_id, project_id)
+    PRIMARY KEY (user_id, service_project_id)
 );
 SELECT * FROM project_volunteers
+
+UPDATE users
+SET role_id = (SELECT role_id FROM roles WHERE role_name = 'admin')
+WHERE email = 'muhammadchamdid@gmail.com';
+
